@@ -4,16 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1a1a2e">
-<title>Puzzle Adventure</title>
+<meta name="theme-color" content="#0a0a0f">
+<title>Helsinki Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
+:root{
+  --bg:#0a0a0f;
+  --panel:#12121a;
+  --border:#2a2a3a;
+  --green:#39ff6a;
+  --green-dim:#1a6630;
+  --gold:#ffd700;
+  --text:#e0e0f0;
+  --muted:#555570;
+}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%;background:#1a1a2e;font-family:Georgia,serif;color:#fff;overflow:hidden}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);font-family:'Space Mono',monospace;color:var(--text);overflow:hidden}
+html,body{position:relative}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+}
 .switcher{
   position:fixed;top:10px;left:50%;transform:translateX(-50%);
   z-index:9999;display:flex;gap:5px;
   background:rgba(10,10,25,0.85);padding:5px;border-radius:99px;
-  border:1px solid rgba(240,192,64,0.4);
+  border:1px solid var(--border);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   max-width:calc(100vw - 20px);
   overflow-x:auto;
@@ -21,43 +37,49 @@ html,body{margin:0;padding:0;height:100%;background:#1a1a2e;font-family:Georgia,
 .switcher::-webkit-scrollbar{display:none}
 .switcher button{
   padding:7px 12px;border-radius:99px;cursor:pointer;
-  border:none;background:transparent;color:#f5dfc0;
-  font-family:Georgia,serif;font-size:12px;font-weight:500;
+  border:none;background:transparent;color:var(--muted);
+  font-family:'Space Mono',monospace;font-size:12px;font-weight:500;
   transition:background .15s,color .15s;
   white-space:nowrap;flex-shrink:0;
   -webkit-tap-highlight-color:transparent;
 }
-.switcher button.active{background:#f0c040;color:#1a1a2e}
+.switcher button.active{background:var(--green);color:var(--bg)}
 .switcher button:not(.active):active{background:rgba(255,255,255,0.1)}
 .level{position:fixed;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
 .level.active{display:block}
-.level iframe{width:100%;height:100%;border:none;display:block;background:#1a1a2e}
+.level iframe{width:100%;height:100%;border:none;display:block;background:var(--bg)}
 
 /* Linear game flow */
 .switcher{display:none!important}
-.flow-header{
-  position:fixed;top:10px;left:50%;transform:translateX(-50%);
-  z-index:9999;display:flex;align-items:center;gap:10px;
-  background:rgba(10,10,25,0.88);padding:7px 12px;border-radius:99px;
-  border:1px solid rgba(240,192,64,0.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  color:#f5dfc0;font-family:Georgia,serif;font-size:13px;white-space:nowrap;
-}
-.flow-pill{background:#f0c040;color:#1a1a2e;border-radius:99px;padding:5px 10px;font-weight:700}
+.flow-header{display:none!important}
+.flow-pill{background:var(--green);color:var(--bg);border-radius:99px;padding:5px 10px;font-weight:700;letter-spacing:0.06em}
 .flow-overlay{
   position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:22px;
-  background:rgba(8,8,25,0.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  background:rgba(10,10,15,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
 .flow-overlay.show{display:grid}
 .flow-card{
-  width:min(92vw,520px);text-align:center;background:linear-gradient(145deg,#1e2a5e,#0f1830);
-  border:1px solid rgba(240,192,64,0.55);border-radius:24px;padding:28px 22px;
-  box-shadow:0 24px 80px rgba(0,0,0,.45);font-family:Georgia,serif;color:white;
+  width:min(92vw,520px);text-align:center;background:var(--panel);
+  border:1px solid var(--border);border-radius:20px;padding:28px 22px;
+  box-shadow:0 0 60px rgba(57,255,106,0.12),inset 0 0 80px rgba(0,0,0,0.45);font-family:'Space Mono',monospace;color:var(--text);
 }
-.flow-card h1{margin:0 0 12px;color:#f0c040;font-size:clamp(28px,7vw,42px)}
-.flow-card p{margin:0 0 22px;font-size:clamp(18px,4.5vw,24px);line-height:1.35;font-weight:700}
-.flow-photo-wrap{margin:0 0 16px;border-radius:16px;overflow:hidden;border:2px solid rgba(240,192,64,0.45);background:#0f1830;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.25)}
+.flow-card h1{
+  margin:0 0 12px;font-family:'Bebas Neue',sans-serif;color:var(--gold);
+  font-size:clamp(2rem,7vw,2.75rem);letter-spacing:0.12em;
+  text-shadow:0 0 24px rgba(255,215,0,0.45);
+}
+.flow-card p{margin:0 0 22px;font-size:clamp(0.85rem,3.8vw,1.05rem);line-height:1.65;font-weight:600;color:var(--text);letter-spacing:0.06em}
+.flow-photo-wrap{margin:0 0 16px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);background:var(--bg);box-shadow:0 0 24px rgba(255,215,0,0.15)}
 .flow-clue-img{width:100%;height:auto;max-height:min(42vh,300px);object-fit:cover;display:block;vertical-align:middle}
-.flow-card button{border:0;border-radius:999px;padding:13px 22px;background:#f0c040;color:#1a1a2e;font-weight:800;font-size:16px;cursor:pointer;font-family:Georgia,serif}
+.flow-card button{
+  border:1px solid var(--green);border-radius:999px;padding:12px 26px;background:transparent;
+  font-weight:700;font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer;font-family:'Space Mono',monospace;
+  color:var(--green);
+  text-shadow:0 0 10px rgba(57,255,106,0.35);transition:background .2s,color .2s,box-shadow .2s;
+}
+.flow-card button:hover{
+  background:var(--green);color:var(--bg);text-shadow:none;box-shadow:0 0 22px rgba(57,255,106,0.35);
+}
 .flow-card button:active{transform:scale(.97)}
 
 </style>
@@ -100,43 +122,83 @@ html,body{margin:0;padding:0;height:100%;background:#1a1a2e;font-family:Georgia,
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>First Puzzle</title>
-<style>html,body{margin:0;background:#1a1a2e;min-height:100vh}</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--panel:#12121a;--border:#2a2a3a;--green:#39ff6a;--green-dim:#1a6630;
+  --gold:#ffd700;--text:#e0e0f0;--muted:#555570;
+}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{
+  font-family:'Space Mono',monospace;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:max(8px,env(safe-area-inset-top)) 10px 24px;
+  position:relative;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.wrap{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 14px;
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;margin:8px auto;max-width:520px;
+  box-shadow:0 0 50px rgba(57,255,106,0.06),inset 0 0 60px rgba(0,0,0,0.35);
+}
+.flow-strip{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.level-pill{
+  background:var(--green);color:var(--bg);border-radius:99px;padding:5px 12px;
+  font-weight:700;font-size:0.7rem;letter-spacing:0.06em;
+}
+.game-label{
+  font-size:0.65rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;
+}
+.instr{
+  font-size:0.65rem;color:var(--muted);text-align:center;letter-spacing:0.08em;line-height:1.55;
+  text-transform:uppercase;margin:0 0 12px;max-width:28rem;
+}
+.stats{display:flex;gap:32px}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sv{font-size:1.1rem;font-weight:700;color:var(--green)}
+.sl{font-size:0.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em}
+.frame{background:var(--bg);border-radius:10px;padding:6px;border:1px solid var(--border);box-shadow:inset 0 0 40px rgba(0,0,0,0.5)}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(500px,92vw);max-width:500px;aspect-ratio:1/1;height:auto}
+.tile{
+  width:100%;height:100%;min-height:0;
+  display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.5vw,17px);font-weight:600;border-radius:6px;
+  cursor:default;touch-action:manipulation;user-select:none;position:relative;overflow:hidden;
+  font-family:'Space Mono',monospace;transition:transform .08s;border:1px solid var(--border);
+}
+.tile.movable{cursor:pointer;border-color:var(--green);box-shadow:0 0 12px rgba(57,255,106,0.25)}
+.tile.movable:active{transform:scale(0.93)}
+.tile.empty{background:var(--bg);border:1px dashed var(--border);cursor:default}
+.num{position:relative;z-index:2;color:var(--text);font-weight:700;text-shadow:0 0 8px rgba(57,255,106,0.35)}
+.btn{
+  font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;
+  padding:10px 22px;border:1px solid var(--green);border-radius:999px;background:transparent;color:var(--green);
+  cursor:pointer;touch-action:manipulation;text-shadow:0 0 8px rgba(57,255,106,0.3);transition:background .2s,color .2s;
+}
+.btn:hover{background:var(--green);color:var(--bg);text-shadow:none}
+.btn:active{transform:scale(0.97)}
+#wmsg{
+  font-size:0.75rem;font-weight:600;color:var(--text);display:none;text-align:center;line-height:1.5;letter-spacing:0.06em;
+  background:rgba(57,255,106,0.08);padding:12px 16px;border-radius:10px;border:1px solid var(--green);max-width:320px
+}
+</style>
 </head>
 <body>
 
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0}
-.wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 12px;background:#3d2b1f;border-radius:16px;margin:8px auto;max-width:520px}
-.title-row{display:flex;flex-direction:column;align-items:center;gap:2px}
-.title{font-size:17px;font-weight:500;color:#f5dfc0;letter-spacing:.04em;font-family:Georgia,serif;margin:0}
-.subtitle{font-size:12px;color:#a8866a;margin:0;font-family:Georgia,serif}
-.stats{display:flex;gap:32px}
-.stat{display:flex;flex-direction:column;align-items:center;gap:1px}
-.sv{font-size:20px;font-weight:500;color:#f5dfc0;font-family:Georgia,serif}
-.sl{font-size:10px;color:#a8866a;text-transform:uppercase;letter-spacing:.08em;font-family:Georgia,serif}
-.frame{background:#2a1c12;border-radius:10px;padding:6px;border:3px solid #5c3d20}
-#board{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:500px;height:500px}
-.tile{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;border-radius:6px;cursor:default;touch-action:manipulation;user-select:none;position:relative;overflow:hidden;font-family:Georgia,serif;transition:transform .08s;border:2px solid #7a4e28}
-.tile.movable{cursor:pointer;border:2px solid #c8924a}
-.tile.movable:active{transform:scale(0.93)}
-.tile.empty{background:#1a0f08;border:2px dashed #3d2b1f;cursor:default}
-.tile-wood{background:#c4894a}
-.tile-wood-2{background:#b87d42}
-.tile-wood-3{background:#cc9354}
-.grain{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.18;pointer-events:none}
-.num{position:relative;z-index:2;color:#2a1500;font-size:17px;font-weight:500;text-shadow:0 1px 0 rgba(255,255,255,.3)}
-.btn{padding:10px 24px;border:2px solid #7a4e28;border-radius:8px;background:#5c3d20;color:#f5dfc0;font-size:14px;cursor:pointer;font-family:Georgia,serif;touch-action:manipulation}
-.btn:active{background:#4a3018;transform:scale(0.97)}
-#wmsg{font-size:14px;font-weight:500;color:#f5dfc0;display:none;text-align:center;font-family:Georgia,serif;background:#2a4a2a;padding:10px 16px;border-radius:8px;border:1px solid #4a7a4a;max-width:280px}
-</style>
-
 <div class="wrap">
-  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">First Puzzle — wooden sliding tile game</h2>
-  <div class="title-row">
-    <p class="title">First Puzzle</p>
-    <p class="subtitle">Slide tiles 1–15 into order</p>
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Level 1 — sliding tile puzzle</h2>
+  <div class="flow-strip" aria-label="Progress">
+    <span class="level-pill">Level 1 / 5</span>
+    <span class="game-label">Sliding Puzzle</span>
   </div>
+  <p class="instr">Slide tiles 1–15 into order</p>
   <div class="stats">
     <div class="stat"><span class="sv" id="mv">0</span><span class="sl">moves</span></div>
     <div class="stat"><span class="sv" id="tm">0:00</span><span class="sl">time</span></div>
@@ -148,98 +210,15 @@ body{margin:0}
   <button class="btn" onclick="init()"><i class="ti ti-refresh" aria-hidden="true"></i> New game</button>
 </div>
 
-<svg id="csvg" width="292" height="292" viewBox="0 0 292 292" xmlns="http://www.w3.org/2000/svg" style="display:none;position:absolute">
-  <rect width="292" height="292" fill="#b8d4e8"/>
-  <ellipse cx="55" cy="37" rx="26" ry="11" fill="#ddeef7"/>
-  <ellipse cx="78" cy="32" rx="20" ry="9" fill="#ddeef7"/>
-  <ellipse cx="222" cy="50" rx="28" ry="10" fill="#ddeef7"/>
-  <ellipse cx="245" cy="45" rx="18" ry="8" fill="#ddeef7"/>
-  <rect y="212" width="292" height="80" fill="#c8b99a"/>
-  <line x1="0" y1="226" x2="292" y2="226" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="0" y1="239" x2="292" y2="239" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="0" y1="252" x2="292" y2="252" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="0" y1="265" x2="292" y2="265" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="37" y1="212" x2="37" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="74" y1="212" x2="74" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="111" y1="212" x2="111" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="148" y1="212" x2="148" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="185" y1="212" x2="185" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="222" y1="212" x2="222" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <line x1="259" y1="212" x2="259" y2="292" stroke="#b0a08a" stroke-width="1"/>
-  <rect x="74" y="200" width="144" height="7" rx="1" fill="#ddd5c8"/>
-  <rect x="83" y="193" width="126" height="7" rx="1" fill="#e8e0d5"/>
-  <rect x="92" y="186" width="108" height="7" rx="1" fill="#f0ebe3"/>
-  <rect x="28" y="138" width="65" height="65" fill="#f0ebe3"/>
-  <rect x="28" y="138" width="65" height="3" fill="#ccc4b8"/>
-  <rect x="200" y="138" width="65" height="65" fill="#f0ebe3"/>
-  <rect x="200" y="138" width="65" height="3" fill="#ccc4b8"/>
-  <rect x="40" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="58" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="40" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="58" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="212" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="235" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="212" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="235" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
-  <rect x="89" y="110" width="114" height="93" fill="#f5f0ea"/>
-  <rect x="100" y="115" width="7" height="88" fill="#e8e2da"/>
-  <rect x="113" y="115" width="7" height="88" fill="#e8e2da"/>
-  <rect x="126" y="115" width="7" height="88" fill="#e8e2da"/>
-  <rect x="142" y="115" width="7" height="88" fill="#e8e2da"/>
-  <rect x="155" y="115" width="7" height="88" fill="#e8e2da"/>
-  <rect x="168" y="115" width="7" height="88" fill="#e8e2da"/>
-  <rect x="181" y="115" width="7" height="88" fill="#e8e2da"/>
-  <polygon points="89,110 146,82 203,110" fill="#f0ebe3"/>
-  <polygon points="93,110 146,86 199,110" fill="#f5f0ea"/>
-  <rect x="122" y="55" width="48" height="37" rx="2" fill="#eae5de"/>
-  <ellipse cx="146" cy="55" rx="32" ry="7" fill="#6a8f72"/>
-  <path d="M114,55 Q120,19 146,14 Q172,19 178,55 Z" fill="#5a7f62"/>
-  <ellipse cx="146" cy="55" rx="32" ry="7" fill="#6a8f72"/>
-  <rect x="140" y="7" width="11" height="9" rx="2" fill="#5a7f62"/>
-  <ellipse cx="146" cy="7" rx="7" ry="4" fill="#4a6f52"/>
-  <rect x="144" y="0" width="3" height="13" fill="#888"/>
-  <rect x="140" y="4" width="11" height="2" fill="#888"/>
-  <ellipse cx="106" cy="90" rx="15" ry="5" fill="#6a8f72"/>
-  <path d="M91,90 Q95,72 106,69 Q117,72 121,90 Z" fill="#5a7f62"/>
-  <ellipse cx="106" cy="90" rx="15" ry="5" fill="#6a8f72"/>
-  <rect x="103" y="62" width="6" height="8" rx="1" fill="#4a6f52"/>
-  <rect x="104" y="58" width="4" height="7" fill="#888"/>
-  <rect x="102" y="61" width="8" height="2" fill="#888"/>
-  <ellipse cx="186" cy="90" rx="15" ry="5" fill="#6a8f72"/>
-  <path d="M171,90 Q175,72 186,69 Q197,72 201,90 Z" fill="#5a7f62"/>
-  <ellipse cx="186" cy="90" rx="15" ry="5" fill="#6a8f72"/>
-  <rect x="183" y="62" width="6" height="8" rx="1" fill="#4a6f52"/>
-  <rect x="184" y="58" width="4" height="7" fill="#888"/>
-  <rect x="182" y="61" width="8" height="2" fill="#888"/>
-  <rect x="133" y="166" width="26" height="37" rx="3" fill="#8a7a6a"/>
-  <ellipse cx="146" cy="166" rx="13" ry="5" fill="#7a6a5a"/>
-  <rect x="101" y="129" width="15" height="22" rx="4" fill="#a8c8d8"/>
-  <rect x="176" y="129" width="15" height="22" rx="4" fill="#a8c8d8"/>
-  <rect x="126" y="129" width="11" height="18" rx="3" fill="#a8c8d8"/>
-  <rect x="155" y="129" width="11" height="18" rx="3" fill="#a8c8d8"/>
-  <rect x="140" y="196" width="11" height="3" fill="#9a8a7a"/>
-  <rect x="142" y="180" width="8" height="17" fill="#9a8a7a"/>
-  <ellipse cx="146" cy="178" rx="5" ry="5" fill="#9a8a7a"/>
-  <ellipse cx="46" cy="220" rx="4" ry="4" fill="#7a6a5a"/>
-  <rect x="44" y="224" width="4" height="9" fill="#7a6a5a"/>
-  <ellipse cx="250" cy="222" rx="4" ry="4" fill="#7a6a5a"/>
-  <rect x="248" y="226" width="4" height="9" fill="#7a6a5a"/>
-  <ellipse cx="81" cy="218" rx="3" ry="3" fill="#8a7a6a"/>
-  <rect x="79" y="221" width="4" height="8" fill="#8a7a6a"/>
-</svg>
-
 <script>
-const N=4;
 const EASY_SCRAMBLE_STEPS=1; // 0 = full random shuffle; increase for slightly harder test
-const woodColors=['#c4894a','#b87d42','#cc9354','#bf8640','#d09558','#b07838'];
-const grainOffsets=[[0,10,20,5],[15,0,8,18],[3,22,12,2],[18,6,0,14],[8,16,4,20],[12,2,18,8],[5,14,10,0],[20,4,16,6]];
+const woodColors=['#1a3d2e','#244d3a','#2f6b4f','#1e4d38','#356652','#265042'];
 
 let tiles,emptyI,moves=0,secs=0,tmr=null,won=false;
 const board=document.getElementById('board');
 const mvEl=document.getElementById('mv');
 const tmEl=document.getElementById('tm');
 const wmsg=document.getElementById('wmsg');
-const csvg=document.getElementById('csvg');
 
 const woodMap={};
 
@@ -289,29 +268,13 @@ function easyScramble(steps){
   return a;
 }
 
-function getSVGUrl(){
-  const s=new XMLSerializer().serializeToString(csvg);
-  return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(s)));
-}
-
-function makeGrainSVG(val,w,h){
-  const go=grainOffsets[(val||0)%grainOffsets.length];
-  let lines='';
-  for(let i=0;i<8;i++){
-    const y=(go[i%4]+i*9)%h;
-    const curve=go[(i+1)%4]-8;
-    lines+=`<path d="M0,${y} Q${w/2},${y+curve} ${w},${y}" stroke="#fff" stroke-width="1.5" fill="none"/>`;
-  }
-  return `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${lines}</svg>`;
-}
-
 function handleMove(i){
   if(won||!neighbors(emptyI).includes(i))return;
   [tiles[emptyI],tiles[i]]=[tiles[i],tiles[emptyI]];
   emptyI=i;moves++;mvEl.textContent=moves;
   if(moves===1&&!tmr)tmr=setInterval(()=>{secs++;tmEl.textContent=fmt(secs);},1000);
-  render();
   if(isGoal(tiles))revealWin();
+  else render();
 }
 
 function render(){
@@ -322,14 +285,9 @@ function render(){
     if(val===0){
       div.className='tile empty';
     } else {
-      const movable=canMove.has(i);
+      const movable=!won&&canMove.has(i);
       div.className='tile'+(movable?' movable':'');
       div.style.background=getWood(val);
-
-      const grain=document.createElement('img');
-      grain.className='grain';
-      grain.src=makeGrainSVG(val,68,68);
-      div.appendChild(grain);
 
       const num=document.createElement('span');
       num.className='num';
@@ -348,20 +306,7 @@ function render(){
 function revealWin(){
   won=true;clearInterval(tmr);wmsg.style.display='block';
   try{ parent.postMessage({type:'levelComplete', level:1}, '*'); }catch(e){}
-  const url=getSVGUrl();
-  const els=board.querySelectorAll('.tile');
-  els.forEach((el,i)=>{
-    const val=tiles[i];
-    if(val===0){el.style.background='#1a0f08';return;}
-    el.innerHTML='';el.className='tile';
-    el.style.border='none';el.style.borderRadius='6px';
-    el.style.overflow='hidden';el.style.padding='0';el.style.cursor='default';
-    const r=Math.floor((val-1)/N),c=(val-1)%N;
-    const img=document.createElement('img');
-    img.src=url;
-    img.style.cssText=`position:absolute;width:${N*100}%;height:${N*100}%;left:${-c*100}%;top:${-r*100}%;pointer-events:none;display:block`;
-    el.appendChild(img);
-  });
+  render();
 }
 
 function init(){
@@ -387,30 +332,29 @@ init();
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1a1a2e">
+<meta name="theme-color" content="#0a0a0f">
 <title>Helsinki Jigsaw</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
-
+:root{
+  --bg:#0a0a0f;--panel:#12121a;--border:#2a2a3a;--green:#39ff6a;--green-dim:#1a6630;
+  --gold:#ffd700;--text:#e0e0f0;--muted:#555570;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-
 html,body{
-  height:100%;
-  background:#1a1a2e;
-  font-family:'Nunito',sans-serif;
-  color:#fff;
+  min-height:100%;
+  background:var(--bg);
+  font-family:'Space Mono',monospace;
+  color:var(--text);
   overflow-x:hidden;
   touch-action:manipulation;
   -webkit-overflow-scrolling:touch;
+  position:relative;
 }
-
-.stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
-.star{
-  position:absolute;border-radius:50%;
-  background:rgba(255,255,255,0.7);
-  animation:twinkle 3s infinite alternate;
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
 }
-@keyframes twinkle{0%{opacity:0.15}100%{opacity:0.9}}
 
 .app{
   position:relative;z-index:1;
@@ -420,85 +364,88 @@ html,body{
 
 header{text-align:center;margin-bottom:14px;}
 
-h1{
-  font-family:'Fredoka One',cursive;
-  font-size:clamp(1.5rem,5vw,2.2rem);
-  color:#f0c040;
-  text-shadow:0 2px 10px rgba(240,192,64,0.45);
-  letter-spacing:1px;
+.flow-strip{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:8px;
 }
-.subtitle{
-  font-size:clamp(0.75rem,3vw,0.9rem);
-  color:rgba(255,255,255,0.55);
-  margin-top:3px;
+.level-pill{
+  background:var(--green);color:var(--bg);border-radius:99px;padding:5px 12px;
+  font-weight:700;font-size:0.7rem;letter-spacing:0.06em;
+}
+.game-label{
+  font-size:0.65rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;
+}
+.instr{
+  font-size:0.65rem;color:var(--muted);margin:0 0 10px;letter-spacing:0.1em;line-height:1.55;
+  text-transform:uppercase;
 }
 
 .progress-wrap{
   display:flex;align-items:center;gap:10px;
-  margin:10px auto 0;max-width:360px;
+  margin:12px auto 0;max-width:360px;
 }
 .progress-bar{
-  flex:1;height:9px;
-  background:rgba(255,255,255,0.15);
-  border-radius:99px;overflow:hidden;
+  flex:1;height:4px;
+  background:var(--border);
+  border-radius:2px;overflow:hidden;
 }
 .progress-fill{
   height:100%;
-  background:linear-gradient(90deg,#f0c040,#ff7043);
-  border-radius:99px;
+  background:var(--green);
+  border-radius:2px;
   transition:width 0.35s ease;
+  box-shadow:0 0 8px var(--green);
   width:0%;
 }
 .progress-label{
-  font-size:0.8rem;color:rgba(255,255,255,0.65);
-  white-space:nowrap;min-width:48px;text-align:right;
+  font-size:0.72rem;color:var(--muted);
+  letter-spacing:0.08em;
+  white-space:nowrap;min-width:52px;text-align:right;
 }
 
-/* ── Layout ───────────────────────────────── */
 .game-wrap{
   display:flex;gap:14px;
   align-items:flex-start;
 }
 
-/* Board */
 .puzzle-board-wrap{flex:1;min-width:0;}
 .board-label{
-  font-size:0.72rem;color:rgba(255,255,255,0.38);
-  text-transform:uppercase;letter-spacing:1px;
+  font-size:0.6rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:0.12em;
   margin-bottom:6px;font-weight:700;
 }
 .puzzle-board{
   position:relative;
-  background:rgba(255,255,255,0.05);
-  border:2px dashed rgba(255,255,255,0.13);
-  border-radius:14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
   overflow:hidden;
   touch-action:none;
+  box-shadow:inset 0 0 50px rgba(0,0,0,0.35),0 0 40px rgba(57,255,106,0.05);
 }
 .puzzle-board canvas{display:block;width:100%;height:auto;}
 
 .drop-zone{
   position:absolute;
-  border:1.5px dashed rgba(255,255,255,0.18);
+  border:1px dashed rgba(57,255,106,0.25);
   border-radius:3px;
   transition:background 0.18s,border-color 0.18s;
   pointer-events:none;
 }
 .drop-zone.hovered{
-  background:rgba(240,192,64,0.18);
-  border-color:#f0c040;
+  background:rgba(57,255,106,0.12);
+  border-color:var(--green);
 }
 .drop-zone.filled{border:none;background:transparent;}
 
-/* Tray */
 .piece-tray-wrap{
   width:clamp(110px,22vw,180px);
   flex-shrink:0;
 }
 .piece-tray{
-  background:rgba(255,255,255,0.05);
-  border:1px solid rgba(255,255,255,0.1);
-  border-radius:14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
   padding:10px;
   max-height:78vh;
   overflow-y:auto;
@@ -506,10 +453,10 @@ h1{
   display:flex;flex-wrap:wrap;
   gap:7px;align-content:flex-start;
   scrollbar-width:thin;
-  scrollbar-color:rgba(255,255,255,0.2) transparent;
+  scrollbar-color:var(--border) transparent;
 }
 .piece-tray::-webkit-scrollbar{width:4px;}
-.piece-tray::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:4px;}
+.piece-tray::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
 
 .piece-wrapper{
   cursor:grab;
@@ -522,41 +469,42 @@ h1{
 }
 .piece-wrapper canvas{display:block;border-radius:4px;}
 
-/* Ghost */
 .drag-ghost{
   position:fixed;
   pointer-events:none;
   z-index:2000;
-  opacity:0.88;
-  filter:drop-shadow(0 10px 24px rgba(0,0,0,0.55));
+  opacity:0.9;
+  filter:drop-shadow(0 10px 24px rgba(57,255,106,0.25));
   transform-origin:center center;
   will-change:transform,left,top;
 }
 
-/* Buttons */
 .controls{
   display:flex;gap:8px;
   margin-top:12px;justify-content:center;flex-wrap:wrap;
 }
 .btn{
-  font-family:'Fredoka One',cursive;
-  font-size:clamp(0.8rem,3.5vw,0.95rem);
-  padding:9px 20px;
-  border-radius:99px;border:none;cursor:pointer;
-  transition:transform 0.12s,filter 0.12s;
+  font-family:'Space Mono',monospace;
+  font-size:0.65rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  padding:9px 18px;
+  border-radius:999px;cursor:pointer;
+  transition:transform 0.12s,background 0.15s,color 0.15s,box-shadow 0.15s;
   -webkit-appearance:none;
 }
-.btn:active{transform:scale(0.94);}
-.btn-primary{background:#f0c040;color:#1a1a2e;}
+.btn:active{transform:scale(0.96);}
+.btn-primary{border:1px solid var(--green);background:transparent;color:var(--green);text-shadow:0 0 8px rgba(57,255,106,0.35);}
+.btn-primary:hover{background:var(--green);color:var(--bg);text-shadow:none;box-shadow:0 0 18px rgba(57,255,106,0.35);}
 .btn-secondary{
-  background:rgba(255,255,255,0.11);color:#fff;
-  border:1px solid rgba(255,255,255,0.22);
+  background:transparent;color:var(--muted);
+  border:1px solid var(--border);
 }
+.btn-secondary:hover{color:var(--text);border-color:var(--muted);}
 
-/* Win overlay */
 .win-overlay{
   position:fixed;inset:0;
-  background:rgba(8,8,25,0.93);
+  background:rgba(10,10,15,0.95);
   z-index:800;
   display:flex;align-items:center;justify-content:center;
   opacity:0;pointer-events:none;
@@ -568,13 +516,13 @@ h1{
 .win-overlay.show{opacity:1;pointer-events:all;}
 
 .win-card{
-  background:linear-gradient(145deg,#1e2a5e,#0f1830);
-  border:1px solid rgba(240,192,64,0.45);
-  border-radius:22px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
   padding:clamp(22px,5vw,40px) clamp(20px,6vw,44px);
   text-align:center;
   max-width:420px;width:100%;
-  box-shadow:0 0 70px rgba(240,192,64,0.18);
+  box-shadow:0 0 60px rgba(255,215,0,0.12),inset 0 0 60px rgba(0,0,0,0.35);
 }
 .win-emoji{
   font-size:clamp(2rem,8vw,3rem);display:block;
@@ -584,23 +532,27 @@ h1{
 @keyframes bounce{0%{transform:translateY(0)}100%{transform:translateY(-11px)}}
 
 .win-title{
-  font-family:'Fredoka One',cursive;
-  font-size:clamp(1.4rem,5vw,1.9rem);
-  color:#f0c040;margin-bottom:6px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.6rem,5vw,2rem);
+  letter-spacing:0.1em;
+  color:var(--gold);
+  text-shadow:0 0 22px rgba(255,215,0,0.45);
+  margin-bottom:8px;
 }
 .win-subtitle{
-  color:rgba(255,255,255,0.72);
-  font-size:clamp(0.85rem,3.5vw,1rem);
-  margin-bottom:16px;line-height:1.55;
+  color:var(--muted);
+  font-size:clamp(0.75rem,3.5vw,0.88rem);
+  letter-spacing:0.06em;
+  margin-bottom:16px;line-height:1.65;
   font-weight:600;
 }
 .win-img{
-  width:100%;border-radius:12px;
+  width:100%;border-radius:10px;border:1px solid var(--gold);
   margin:0 auto 18px;overflow:hidden;
+  box-shadow:0 0 20px rgba(255,215,0,0.12);
 }
-.win-img canvas{display:block;width:100%;border-radius:12px;}
+.win-img canvas{display:block;width:100%;border-radius:9px;}
 
-/* Fireworks */
 @keyframes fw-expand{0%{transform:scale(0);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes shake{
   0%,100%{transform:translateX(0)}
@@ -609,7 +561,6 @@ h1{
 }
 @keyframes snap-in{0%{transform:scale(1.18);opacity:0.5}100%{transform:scale(1);opacity:1}}
 
-/* Mobile tweaks */
 @media(max-width:540px){
   .game-wrap{flex-direction:column;}
   .piece-tray-wrap{width:100%;}
@@ -626,12 +577,13 @@ h1{
 </head>
 <body>
 
-<div class="stars" id="stars"></div>
-
 <div class="app">
   <header>
-    <h1>🧩 Helsinki Puzzle</h1>
-    <p class="subtitle">Drag the pieces into place — a surprise awaits!</p>
+    <div class="flow-strip" aria-label="Progress">
+      <span class="level-pill">Level 2 / 5</span>
+      <span class="game-label">Helsinki Jigsaw</span>
+    </div>
+    <p class="instr">Drag the pieces into place — a surprise awaits!</p>
     <div class="progress-wrap">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-label" id="progressLabel">0 / 20</span>
@@ -685,20 +637,6 @@ let placed = new Array(TOTAL).fill(false);
 let activeDrag = null;
 let ghostEl = null;
 let ghostOffX = 0, ghostOffY = 0;
-
-// ═══════════════════════════════════════════════════════
-// STARS
-// ═══════════════════════════════════════════════════════
-(function(){
-  const c = document.getElementById('stars');
-  for(let i=0;i<90;i++){
-    const s=document.createElement('div');
-    s.className='star';
-    const sz=Math.random()*2.8+0.4;
-    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${1.8+Math.random()*3.5}s`;
-    c.appendChild(s);
-  }
-})();
 
 // ═══════════════════════════════════════════════════════
 // DRAW — CARTOON DOG
@@ -1423,43 +1361,89 @@ document.body.addEventListener('touchmove',e=>{
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Frogger Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #0a0a0f;
+      --panel: #12121a;
+      --border: #2a2a3a;
+      --green: #39ff6a;
+      --green-dim: #1a6630;
+      --gold: #ffd700;
+      --text: #e0e0f0;
+      --muted: #555570;
+    }
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at top, #20325f, #0f172a 70%);
-      font-family: Arial, Helvetica, sans-serif;
-      color: white;
+      background: var(--bg);
+      font-family: 'Space Mono', monospace;
+      color: var(--text);
+      position: relative;
+      padding: 12px;
     }
-
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.07) 2px,
+        rgba(0,0,0,0.07) 4px
+      );
+    }
     .wrapper {
+      position: relative;
+      z-index: 1;
       width: min(94vw, 620px);
       text-align: center;
     }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.8rem, 4vw, 3rem);
+    .flow-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
-
-    .sub {
-      margin: 0 0 14px;
-      color: #c9d6ff;
-      font-size: 0.95rem;
+    .level-pill {
+      background: var(--green);
+      color: var(--bg);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
     }
-
+    .game-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .instr {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      line-height: 1.7;
+      text-transform: uppercase;
+    }
     canvas {
       width: 100%;
       max-width: 600px;
       aspect-ratio: 1 / 1;
-      border: 4px solid #f2f2f2;
-      border-radius: 14px;
-      background: #0f172a;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 0 40px rgba(57,255,106,0.08), inset 0 0 60px rgba(0,0,0,0.5);
       touch-action: none;
     }
 
@@ -1469,40 +1453,62 @@ document.body.addEventListener('touchmove',e=>{
       gap: 8px;
       margin: 12px auto 0;
       max-width: 600px;
-      font-size: 0.92rem;
-      color: #e2e8f0;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
     }
 
     .hud div {
       padding: 8px 6px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+
+    .hud strong {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.95rem;
     }
 
     .message {
       min-height: 54px;
       margin-top: 12px;
       padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.09);
-      color: #f8fafc;
-      font-weight: 700;
-      line-height: 1.35;
+      border-radius: 10px;
+      background: rgba(57,255,106,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.45;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
     }
 
-    button {
+    #restart {
       margin-top: 12px;
-      padding: 10px 16px;
-      border: 0;
+      padding: 10px 22px;
+      border: 1px solid var(--green);
       border-radius: 999px;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 800;
+      background: transparent;
+      color: var(--green);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
       cursor: pointer;
       touch-action: manipulation;
+      text-shadow: 0 0 10px rgba(57,255,106,0.35);
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
     }
 
-    button:hover { background: #7dd3fc; }
+    #restart:hover {
+      background: var(--green);
+      color: var(--bg);
+      text-shadow: none;
+      box-shadow: 0 0 22px rgba(57,255,106,0.35);
+    }
 
     .touch-controls {
       display: grid;
@@ -1519,9 +1525,22 @@ document.body.addEventListener('touchmove',e=>{
       margin: 0;
       width: 64px;
       height: 54px;
-      border-radius: 16px;
-      font-size: 1.4rem;
+      border-radius: 8px;
+      font-size: 1.25rem;
       line-height: 1;
+      background: var(--panel) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--green) !important;
+      text-shadow: 0 0 8px rgba(57,255,106,0.35);
+      transition: background 0.15s, border-color 0.15s !important;
+    }
+
+    .touch-btn:hover {
+      border-color: var(--green) !important;
+    }
+
+    .touch-btn:active {
+      background: var(--green-dim) !important;
     }
 
     .touch-btn.up { grid-column: 2; grid-row: 1; }
@@ -1536,8 +1555,11 @@ document.body.addEventListener('touchmove',e=>{
 </head>
 <body>
   <main class="wrapper">
-    <h1>Frogger Challenge</h1>
-    <p class="sub">Swipe on the board, or use arrow keys / WASD / the buttons below. Survive all levels to reveal the final instruction.</p>
+    <div class="flow-strip" aria-label="Progress">
+      <span class="level-pill">Level 3 / 5</span>
+      <span class="game-label">Kauppatori Frogger</span>
+    </div>
+    <p class="instr">Swipe on the board, or use arrow keys / WASD / the buttons below. Survive all mini-levels to continue.</p>
 
     <canvas id="game" width="600" height="600" aria-label="Frogger game canvas"></canvas>
 
@@ -1652,36 +1674,31 @@ document.body.addEventListener('touchmove',e=>{
     function drawBackground() {
       ctx.clearRect(0, 0, size, size);
 
-      // Hidden final destination until the player finishes.
-      ctx.fillStyle = won ? '#16a34a' : '#15803d';
+      ctx.fillStyle = won ? '#1a6630' : '#142818';
       ctx.fillRect(0, 0, size, grid);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px Arial';
+      ctx.fillStyle = won ? '#ffd700' : '#39ff6a';
+      ctx.font = 'bold 22px "Space Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(won ? 'KAUPPATORI' : 'FINISH', size / 2, 38);
 
-      // Roads
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#12121a';
       ctx.fillRect(0, grid, size, grid * 8);
 
-      // Safe strip remains available through level three.
       if (level <= 3) {
-        ctx.fillStyle = '#64748b';
+        ctx.fillStyle = '#1a1d28';
         ctx.fillRect(0, grid * 4, size, grid);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 16px Arial';
+        ctx.fillStyle = '#555570';
+        ctx.font = 'bold 14px "Space Mono", monospace';
         ctx.fillText('SAFE', size / 2, grid * 4 + 37);
       }
 
-      // Start area
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#1a1d28';
       ctx.fillRect(0, grid * 9, size, grid);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 18px Arial';
+      ctx.fillStyle = '#e0e0f0';
+      ctx.font = 'bold 16px "Space Mono", monospace';
       ctx.fillText('START', size / 2, grid * 9 + 38);
 
-      // Lane markings
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.strokeStyle = 'rgba(57,255,106,0.22)';
       ctx.lineWidth = 2;
       ctx.setLineDash([16, 18]);
       for (let y = grid * 2; y <= grid * 8; y += grid) {
@@ -1700,11 +1717,11 @@ document.body.addEventListener('touchmove',e=>{
           ctx.fillStyle = lane.colour;
           ctx.fillRect(car.x, lane.y + 10, lane.w, 40);
 
-          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.fillStyle = 'rgba(224,224,240,0.85)';
           ctx.fillRect(car.x + 12, lane.y + 16, 22, 10);
           ctx.fillRect(car.x + lane.w - 34, lane.y + 16, 22, 10);
 
-          ctx.fillStyle = '#020617';
+          ctx.fillStyle = '#0a0a0f';
           ctx.fillRect(car.x + 12, lane.y + 48, 16, 6);
           ctx.fillRect(car.x + lane.w - 28, lane.y + 48, 16, 6);
         });
@@ -1712,18 +1729,18 @@ document.body.addEventListener('touchmove',e=>{
     }
 
     function drawFrog() {
-      ctx.fillStyle = '#84cc16';
+      ctx.fillStyle = '#39ff6a';
       ctx.beginPath();
       ctx.arc(frog.x + frog.w / 2, frog.y + frog.h / 2, frog.w / 2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#dcfce7';
+      ctx.fillStyle = '#c8f5d4';
       ctx.beginPath();
       ctx.arc(frog.x + 12, frog.y + 12, 7, 0, Math.PI * 2);
       ctx.arc(frog.x + 30, frog.y + 12, 7, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#0a0a0f';
       ctx.beginPath();
       ctx.arc(frog.x + 12, frog.y + 12, 3, 0, Math.PI * 2);
       ctx.arc(frog.x + 30, frog.y + 12, 3, 0, Math.PI * 2);
@@ -1885,6 +1902,7 @@ document.body.addEventListener('touchmove',e=>{
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
 <title>Snake — Helsinki Quest</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
@@ -1930,21 +1948,38 @@ document.body.addEventListener('touchmove',e=>{
     z-index: 999;
   }
 
-  #title {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    letter-spacing: 0.15em;
-    color: var(--green);
-    text-shadow: 0 0 20px rgba(57,255,106,0.5);
-    margin-bottom: 0.3rem;
+  .flow-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
   }
-
-  #subtitle {
+  .level-pill {
+    background: var(--green);
+    color: var(--bg);
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-weight: 700;
     font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+  .game-label {
+    font-size: 0.65rem;
     color: var(--muted);
-    letter-spacing: 0.25em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    margin-bottom: 1.5rem;
+  }
+  .instr {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 22rem;
   }
 
   #hud {
@@ -2191,8 +2226,11 @@ document.body.addEventListener('touchmove',e=>{
 </head>
 <body>
 
-<div id="title">SNAKE</div>
-<div id="subtitle">Helsinki Quest — Collect 10 Apples</div>
+<div class="flow-strip" aria-label="Progress">
+  <span class="level-pill">Level 4 / 5</span>
+  <span class="game-label">Snake</span>
+</div>
+<p class="instr">Helsinki Quest — collect 10 apples</p>
 
 <div id="hud">
   <div class="hud-item">SCORE <span id="score-val">0</span></div>
@@ -2537,16 +2575,26 @@ draw();
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brick Breaker Prize</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #0a0a0f;
+      --panel: #12121a;
+      --border: #2a2a3a;
+      --green: #39ff6a;
+      --gold: #ffd700;
+      --text: #e0e0f0;
+      --muted: #555570;
+    }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0b1024;
-      color: white;
-      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
       touch-action: none;
     }
     body {
@@ -2554,48 +2602,105 @@ draw();
       align-items: center;
       justify-content: center;
       padding: 10px;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.07) 2px,
+        rgba(0,0,0,0.07) 4px
+      );
     }
     .game-wrap {
+      position: relative;
+      z-index: 1;
       width: min(96vw, 520px);
     }
-    .title {
+    .flow-strip {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
       gap: 10px;
-      margin-bottom: 8px;
-      font-weight: bold;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
-    .hint {
-      font-size: 12px;
-      opacity: 0.8;
-      text-align: right;
+    .level-pill {
+      background: var(--green);
+      color: var(--bg);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+    }
+    .game-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .instr {
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.08em;
+      line-height: 1.6;
+      text-transform: uppercase;
+      margin: 0 0 10px;
     }
     canvas {
       width: 100%;
       height: auto;
       display: block;
-      background: #111a33;
-      border: 2px solid rgba(255,255,255,0.2);
-      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(57,255,106,0.06), inset 0 0 50px rgba(0,0,0,0.4);
     }
     .buttons {
       display: flex;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
-    button {
+    .buttons button {
       flex: 1;
-      border: 0;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 16px;
-      font-weight: bold;
-      color: white;
-      background: #5577ff;
+      border-radius: 999px;
+      padding: 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
     }
-    button.secondary {
-      background: #30384f;
+    #start {
+      border: 1px solid var(--green);
+      background: transparent;
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(57,255,106,0.35);
+    }
+    #start:hover {
+      background: var(--green);
+      color: var(--bg);
+      text-shadow: none;
+      box-shadow: 0 0 20px rgba(57,255,106,0.35);
+    }
+    #reset {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+    }
+    #reset:hover {
+      color: var(--text);
+      border-color: var(--muted);
     }
     #message {
       position: fixed;
@@ -2604,8 +2709,9 @@ draw();
       align-items: center;
       justify-content: center;
       padding: 22px;
-      background: rgba(0,0,0,0.78);
-      z-index: 5;
+      background: rgba(10,10,15,0.94);
+      z-index: 10;
+      backdrop-filter: blur(8px);
     }
     #message.show {
       display: flex;
@@ -2614,35 +2720,60 @@ draw();
       max-width: 460px;
       width: 100%;
       padding: 28px 20px;
-      border-radius: 24px;
+      border-radius: 18px;
       text-align: center;
-      background: white;
-      color: #101525;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 60px rgba(255,215,0,0.12);
     }
     .box h1 {
       margin: 0 0 12px;
-      font-size: 36px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 6vw, 2.5rem);
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(255,215,0,0.45);
     }
     .box p {
       margin: 0 0 22px;
-      font-size: 22px;
-      line-height: 1.3;
-      font-weight: bold;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    #again {
+      border: 1px solid var(--green);
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+    }
+    #again:hover {
+      background: var(--green);
+      color: var(--bg);
     }
   </style>
 </head>
 <body>
   <div class="game-wrap">
-    <div class="title">
-      <div>Brick Breaker</div>
-      <div class="hint">Drag/tap on phone<br>Arrow keys on desktop</div>
+    <div class="flow-strip" aria-label="Progress">
+      <span class="level-pill">Level 5 / 5</span>
+      <span class="game-label">Brick Breaker</span>
     </div>
+    <p class="instr">Drag or tap on phone · arrow keys on desktop</p>
 
     <canvas id="game" width="480" height="640"></canvas>
 
     <div class="buttons">
       <button id="start">Start</button>
-      <button id="reset" class="secondary">Reset</button>
+      <button id="reset">Reset</button>
     </div>
   </div>
 
@@ -2757,31 +2888,35 @@ draw();
     }
 
     function draw() {
-      rect(0, 0, W, H, "#111a33");
+      rect(0, 0, W, H, "#12121a");
 
-      ctx.fillStyle = "white";
-      ctx.font = "18px Arial";
+      ctx.fillStyle = "#555570";
+      ctx.font = '700 13px "Space Mono", monospace';
       ctx.fillText("Score: " + score, 18, 34);
-      ctx.fillText("Lives: " + lives, W - 90, 34);
+      ctx.fillText("Lives: " + lives, W - 100, 34);
 
       for (var i = 0; i < bricks.length; i++) {
         var b = bricks[i];
         if (!b.alive) continue;
 
-        var colors = ["#ff5c8a", "#ff9f43", "#ffd166", "#4cd964", "#48dbfb", "#7d5fff"];
+        var colors = ["#ff3b3b", "#ff9f43", "#ffd700", "#39ff6a", "#5ac8fa", "#9b7aff"];
         rect(b.x, b.y, brickW, brickH, colors[b.row % colors.length]);
+        ctx.strokeStyle = "rgba(0,0,0,0.35)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(b.x + 0.5, b.y + 0.5, brickW - 1, brickH - 1);
       }
 
-      rect(paddle.x, paddle.y, paddle.w, paddle.h, "#ffffff");
-      circle(ball.x, ball.y, ball.r, "#ffd166");
+      rect(paddle.x, paddle.y, paddle.w, paddle.h, "#39ff6a");
+      circle(ball.x, ball.y, ball.r, "#ffd700");
 
       if (!running) {
         ctx.textAlign = "center";
-        ctx.fillStyle = "white";
-        ctx.font = "28px Arial";
+        ctx.fillStyle = "#39ff6a";
+        ctx.font = '700 22px "Bebas Neue", "Space Mono", monospace';
         ctx.fillText("Tap Start", W / 2, H / 2);
-        ctx.font = "15px Arial";
-        ctx.fillText("Break all bricks to reveal the prize message", W / 2, H / 2 + 32);
+        ctx.fillStyle = "#555570";
+        ctx.font = '600 11px "Space Mono", monospace';
+        ctx.fillText("Break all bricks to reveal the prize message", W / 2, H / 2 + 28);
         ctx.textAlign = "left";
       }
     }
