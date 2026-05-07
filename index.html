@@ -1,0 +1,252 @@
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 12px;background:#3d2b1f;border-radius:16px;margin:8px auto;max-width:360px}
+.title-row{display:flex;flex-direction:column;align-items:center;gap:2px}
+.title{font-size:17px;font-weight:500;color:#f5dfc0;letter-spacing:.04em;font-family:Georgia,serif;margin:0}
+.subtitle{font-size:12px;color:#a8866a;margin:0;font-family:Georgia,serif}
+.stats{display:flex;gap:32px}
+.stat{display:flex;flex-direction:column;align-items:center;gap:1px}
+.sv{font-size:20px;font-weight:500;color:#f5dfc0;font-family:Georgia,serif}
+.sl{font-size:10px;color:#a8866a;text-transform:uppercase;letter-spacing:.08em;font-family:Georgia,serif}
+.frame{background:#2a1c12;border-radius:10px;padding:6px;border:3px solid #5c3d20}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:292px;height:292px}
+.tile{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;border-radius:6px;cursor:default;touch-action:manipulation;user-select:none;position:relative;overflow:hidden;font-family:Georgia,serif;transition:transform .08s;border:2px solid #7a4e28}
+.tile.movable{cursor:pointer;border:2px solid #c8924a}
+.tile.movable:active{transform:scale(0.93)}
+.tile.empty{background:#1a0f08;border:2px dashed #3d2b1f;cursor:default}
+.tile-wood{background:#c4894a}
+.tile-wood-2{background:#b87d42}
+.tile-wood-3{background:#cc9354}
+.grain{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+.num{position:relative;z-index:2;color:#2a1500;font-size:17px;font-weight:500;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.btn{padding:10px 24px;border:2px solid #7a4e28;border-radius:8px;background:#5c3d20;color:#f5dfc0;font-size:14px;cursor:pointer;font-family:Georgia,serif;touch-action:manipulation}
+.btn:active{background:#4a3018;transform:scale(0.97)}
+#wmsg{font-size:14px;font-weight:500;color:#f5dfc0;display:none;text-align:center;font-family:Georgia,serif;background:#2a4a2a;padding:10px 16px;border-radius:8px;border:1px solid #4a7a4a;max-width:280px}
+</style>
+
+<div class="wrap">
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">First Puzzle — wooden sliding tile game</h2>
+  <div class="title-row">
+    <p class="title">First Puzzle</p>
+    <p class="subtitle">Slide tiles 1–15 into order</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="sv" id="mv">0</span><span class="sl">moves</span></div>
+    <div class="stat"><span class="sv" id="tm">0:00</span><span class="sl">time</span></div>
+  </div>
+  <div class="frame">
+    <div id="board"></div>
+  </div>
+  <div id="wmsg">Onneksi olkoon! Take a team photo at Helsinki Cathedral.</div>
+  <button class="btn" onclick="init()"><i class="ti ti-refresh" aria-hidden="true"></i> New game</button>
+</div>
+
+<svg id="csvg" width="292" height="292" viewBox="0 0 292 292" xmlns="http://www.w3.org/2000/svg" style="display:none;position:absolute">
+  <rect width="292" height="292" fill="#b8d4e8"/>
+  <ellipse cx="55" cy="37" rx="26" ry="11" fill="#ddeef7"/>
+  <ellipse cx="78" cy="32" rx="20" ry="9" fill="#ddeef7"/>
+  <ellipse cx="222" cy="50" rx="28" ry="10" fill="#ddeef7"/>
+  <ellipse cx="245" cy="45" rx="18" ry="8" fill="#ddeef7"/>
+  <rect y="212" width="292" height="80" fill="#c8b99a"/>
+  <line x1="0" y1="226" x2="292" y2="226" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="0" y1="239" x2="292" y2="239" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="0" y1="252" x2="292" y2="252" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="0" y1="265" x2="292" y2="265" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="37" y1="212" x2="37" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="74" y1="212" x2="74" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="111" y1="212" x2="111" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="148" y1="212" x2="148" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="185" y1="212" x2="185" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="222" y1="212" x2="222" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <line x1="259" y1="212" x2="259" y2="292" stroke="#b0a08a" stroke-width="1"/>
+  <rect x="74" y="200" width="144" height="7" rx="1" fill="#ddd5c8"/>
+  <rect x="83" y="193" width="126" height="7" rx="1" fill="#e8e0d5"/>
+  <rect x="92" y="186" width="108" height="7" rx="1" fill="#f0ebe3"/>
+  <rect x="28" y="138" width="65" height="65" fill="#f0ebe3"/>
+  <rect x="28" y="138" width="65" height="3" fill="#ccc4b8"/>
+  <rect x="200" y="138" width="65" height="65" fill="#f0ebe3"/>
+  <rect x="200" y="138" width="65" height="3" fill="#ccc4b8"/>
+  <rect x="40" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="58" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="40" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="58" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="212" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="235" y="152" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="212" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="235" y="176" width="13" height="17" rx="2" fill="#a8c8d8"/>
+  <rect x="89" y="110" width="114" height="93" fill="#f5f0ea"/>
+  <rect x="100" y="115" width="7" height="88" fill="#e8e2da"/>
+  <rect x="113" y="115" width="7" height="88" fill="#e8e2da"/>
+  <rect x="126" y="115" width="7" height="88" fill="#e8e2da"/>
+  <rect x="142" y="115" width="7" height="88" fill="#e8e2da"/>
+  <rect x="155" y="115" width="7" height="88" fill="#e8e2da"/>
+  <rect x="168" y="115" width="7" height="88" fill="#e8e2da"/>
+  <rect x="181" y="115" width="7" height="88" fill="#e8e2da"/>
+  <polygon points="89,110 146,82 203,110" fill="#f0ebe3"/>
+  <polygon points="93,110 146,86 199,110" fill="#f5f0ea"/>
+  <rect x="122" y="55" width="48" height="37" rx="2" fill="#eae5de"/>
+  <ellipse cx="146" cy="55" rx="32" ry="7" fill="#6a8f72"/>
+  <path d="M114,55 Q120,19 146,14 Q172,19 178,55 Z" fill="#5a7f62"/>
+  <ellipse cx="146" cy="55" rx="32" ry="7" fill="#6a8f72"/>
+  <rect x="140" y="7" width="11" height="9" rx="2" fill="#5a7f62"/>
+  <ellipse cx="146" cy="7" rx="7" ry="4" fill="#4a6f52"/>
+  <rect x="144" y="0" width="3" height="13" fill="#888"/>
+  <rect x="140" y="4" width="11" height="2" fill="#888"/>
+  <ellipse cx="106" cy="90" rx="15" ry="5" fill="#6a8f72"/>
+  <path d="M91,90 Q95,72 106,69 Q117,72 121,90 Z" fill="#5a7f62"/>
+  <ellipse cx="106" cy="90" rx="15" ry="5" fill="#6a8f72"/>
+  <rect x="103" y="62" width="6" height="8" rx="1" fill="#4a6f52"/>
+  <rect x="104" y="58" width="4" height="7" fill="#888"/>
+  <rect x="102" y="61" width="8" height="2" fill="#888"/>
+  <ellipse cx="186" cy="90" rx="15" ry="5" fill="#6a8f72"/>
+  <path d="M171,90 Q175,72 186,69 Q197,72 201,90 Z" fill="#5a7f62"/>
+  <ellipse cx="186" cy="90" rx="15" ry="5" fill="#6a8f72"/>
+  <rect x="183" y="62" width="6" height="8" rx="1" fill="#4a6f52"/>
+  <rect x="184" y="58" width="4" height="7" fill="#888"/>
+  <rect x="182" y="61" width="8" height="2" fill="#888"/>
+  <rect x="133" y="166" width="26" height="37" rx="3" fill="#8a7a6a"/>
+  <ellipse cx="146" cy="166" rx="13" ry="5" fill="#7a6a5a"/>
+  <rect x="101" y="129" width="15" height="22" rx="4" fill="#a8c8d8"/>
+  <rect x="176" y="129" width="15" height="22" rx="4" fill="#a8c8d8"/>
+  <rect x="126" y="129" width="11" height="18" rx="3" fill="#a8c8d8"/>
+  <rect x="155" y="129" width="11" height="18" rx="3" fill="#a8c8d8"/>
+  <rect x="140" y="196" width="11" height="3" fill="#9a8a7a"/>
+  <rect x="142" y="180" width="8" height="17" fill="#9a8a7a"/>
+  <ellipse cx="146" cy="178" rx="5" ry="5" fill="#9a8a7a"/>
+  <ellipse cx="46" cy="220" rx="4" ry="4" fill="#7a6a5a"/>
+  <rect x="44" y="224" width="4" height="9" fill="#7a6a5a"/>
+  <ellipse cx="250" cy="222" rx="4" ry="4" fill="#7a6a5a"/>
+  <rect x="248" y="226" width="4" height="9" fill="#7a6a5a"/>
+  <ellipse cx="81" cy="218" rx="3" ry="3" fill="#8a7a6a"/>
+  <rect x="79" y="221" width="4" height="8" fill="#8a7a6a"/>
+</svg>
+
+<script>
+const N=4;
+const woodColors=['#c4894a','#b87d42','#cc9354','#bf8640','#d09558','#b07838'];
+const grainOffsets=[[0,10,20,5],[15,0,8,18],[3,22,12,2],[18,6,0,14],[8,16,4,20],[12,2,18,8],[5,14,10,0],[20,4,16,6]];
+
+let tiles,emptyI,moves=0,secs=0,tmr=null,won=false;
+const board=document.getElementById('board');
+const mvEl=document.getElementById('mv');
+const tmEl=document.getElementById('tm');
+const wmsg=document.getElementById('wmsg');
+const csvg=document.getElementById('csvg');
+
+const woodMap={};
+
+function getWood(val){
+  if(!woodMap[val]) woodMap[val]=woodColors[(val*3+7)%woodColors.length];
+  return woodMap[val];
+}
+
+function fmt(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+
+function neighbors(i){
+  const r=Math.floor(i/4),c=i%4,res=[];
+  if(r>0)res.push(i-4);if(r<3)res.push(i+4);
+  if(c>0)res.push(i-1);if(c<3)res.push(i+1);
+  return res;
+}
+function isGoal(a){for(let i=0;i<15;i++)if(a[i]!==i+1)return false;return a[15]===0;}
+
+function solvable(a){
+  let inv=0;const f=a.filter(x=>x!==0);
+  for(let i=0;i<f.length-1;i++)for(let j=i+1;j<f.length;j++)if(f[i]>f[j])inv++;
+  const fromBottom=4-Math.floor(a.indexOf(0)/4);
+  return fromBottom%2===0?inv%2!==0:inv%2===0;
+}
+function shuffle(){
+  let a=[...Array(16).keys()];
+  do{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+  while(!solvable(a)||isGoal(a));
+  return a;
+}
+
+function getSVGUrl(){
+  const s=new XMLSerializer().serializeToString(csvg);
+  return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(s)));
+}
+
+function makeGrainSVG(val,w,h){
+  const go=grainOffsets[(val||0)%grainOffsets.length];
+  let lines='';
+  for(let i=0;i<8;i++){
+    const y=(go[i%4]+i*9)%h;
+    const curve=go[(i+1)%4]-8;
+    lines+=`<path d="M0,${y} Q${w/2},${y+curve} ${w},${y}" stroke="#fff" stroke-width="1.5" fill="none"/>`;
+  }
+  return `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${lines}</svg>`;
+}
+
+function handleMove(i){
+  if(won||!neighbors(emptyI).includes(i))return;
+  [tiles[emptyI],tiles[i]]=[tiles[i],tiles[emptyI]];
+  emptyI=i;moves++;mvEl.textContent=moves;
+  if(moves===1&&!tmr)tmr=setInterval(()=>{secs++;tmEl.textContent=fmt(secs);},1000);
+  render();
+  if(isGoal(tiles))revealWin();
+}
+
+function render(){
+  board.innerHTML='';
+  const canMove=new Set(neighbors(emptyI));
+  tiles.forEach((val,i)=>{
+    const div=document.createElement('div');
+    if(val===0){
+      div.className='tile empty';
+    } else {
+      const movable=canMove.has(i);
+      div.className='tile'+(movable?' movable':'');
+      div.style.background=getWood(val);
+
+      const grain=document.createElement('img');
+      grain.className='grain';
+      grain.src=makeGrainSVG(val,68,68);
+      div.appendChild(grain);
+
+      const num=document.createElement('span');
+      num.className='num';
+      num.textContent=val;
+      div.appendChild(num);
+
+      if(movable){
+        div.addEventListener('touchstart',e=>{e.preventDefault();handleMove(i);},{passive:false});
+        div.addEventListener('click',()=>handleMove(i));
+      }
+    }
+    board.appendChild(div);
+  });
+}
+
+function revealWin(){
+  won=true;clearInterval(tmr);wmsg.style.display='block';
+  const url=getSVGUrl();
+  const els=board.querySelectorAll('.tile');
+  els.forEach((el,i)=>{
+    const val=tiles[i];
+    if(val===0){el.style.background='#1a0f08';return;}
+    el.innerHTML='';el.className='tile';
+    el.style.border='none';el.style.borderRadius='6px';
+    el.style.overflow='hidden';el.style.padding='0';el.style.cursor='default';
+    const r=Math.floor((val-1)/N),c=(val-1)%N;
+    const img=document.createElement('img');
+    img.src=url;
+    img.style.cssText=`position:absolute;width:${N*100}%;height:${N*100}%;left:${-c*100}%;top:${-r*100}%;pointer-events:none;display:block`;
+    el.appendChild(img);
+  });
+}
+
+function init(){
+  tiles=shuffle();emptyI=tiles.indexOf(0);
+  moves=0;secs=0;won=false;
+  mvEl.textContent='0';tmEl.textContent='0:00';
+  wmsg.style.display='none';
+  clearInterval(tmr);tmr=null;
+  render();
+}
+
+init();
+</script>
