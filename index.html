@@ -211,7 +211,7 @@ body::before{
 </div>
 
 <script>
-const EASY_SCRAMBLE_STEPS=1; // 0 = full random shuffle; increase for slightly harder test
+const EASY_SCRAMBLE_STEPS=0; // 0 = full random shuffle; increase for slightly harder test
 const woodColors=['#1a3d2e','#244d3a','#2f6b4f','#1e4d38','#356652','#265042'];
 
 let tiles,emptyI,moves=0,secs=0,tmr=null,won=false;
@@ -2779,8 +2779,8 @@ draw();
 
   <div id="message">
     <div class="box">
-      <h1>You won!</h1>
-      <p>Congrats, meet Shaun at O'Malley's in Helsinki for your prize</p>
+      <h1>Great job!</h1>
+      <p>You completed the challenge, meet Shaun at O'Malley's to claim your reward!</p>
       <button id="again">Play again</button>
     </div>
   </div>
@@ -3102,11 +3102,17 @@ draw();
     completed[level] = true;
     var isFinal = level >= 5;
     var photo = cluePhotos[level] || cluePhotos[1];
-    document.getElementById('flowTitle').textContent = isFinal ? 'You completed the game!' : 'Level ' + level + ' complete!';
+    document.getElementById('flowTitle').textContent = isFinal ? 'Great job!' : 'Level ' + level + ' complete!';
     var img = document.getElementById('flowClueImg');
-    img.src = photo.src;
-    img.alt = 'Photo — ' + photo.place;
-    document.getElementById('flowClue').textContent = 'Take a photo at ' + photo.place + ', and send it to Shaun on Slack.';
+    if (isFinal) {
+      img.src = photo.src;
+      img.alt = 'Photo — ' + photo.place;
+      document.getElementById('flowClue').textContent = "You completed the challenge, meet Shaun at O'Malley's to claim your reward!";
+    } else {
+      img.src = photo.src;
+      img.alt = 'Photo — ' + photo.place;
+      document.getElementById('flowClue').textContent = 'Take a photo at ' + photo.place + ', and send it to Shaun on Slack.';
+    }
     document.getElementById('flowNextBtn').textContent = isFinal ? 'Play again' : 'Next level';
     document.getElementById('flowOverlay').classList.add('show');
   }
